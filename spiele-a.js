@@ -25,7 +25,7 @@
   const laenge = name => name.length > 14 ? ' a-lang2' : name.length > 8 ? ' a-lang' : '';
 
   /* ---------- Krugrennen ---------- */
-  async function wetten() {
+  async function wetten(dran) {
     const wahl = new Map();
     const start = K.mischen(FARBEN);
     K.spieler.forEach((s, i) => wahl.set(s, start[i % 4]));
@@ -52,14 +52,20 @@
       });
       TON.play('muenze');
     }));
+    // Jeder setzt am eigenen Handy, wer dran ist, startet das Rennen
+    K.pult(spieler.map((s, i) => ({
+      p: s, laut: true, art: 'wahl', titel: 'Krugrennen', text: 'Auf welchen Krug setzt du 2 Schlucke?', klein: `Du setzt auf ${NAME[wahl.get(s)]}.`,
+      knoepfe: () => [...FARBEN.map(f => ({ v: f, t: NAME[f], f, neben: true, an: wahl.get(s) === f })), ...(s === dran || !K.handyDa(dran) ? [{ v: 'los', t: 'Rennen starten' }] : [])],
+      wahl(v) { if (v === 'los') K.druecke('los'); else el.querySelector(`.ra-wette[data-i="${i}"] [data-f="${v}"]`).click(); }
+    })));
     const startknopf = el.querySelector('[data-v="los"]');
     if (startknopf) startknopf.focus({ preventScroll: true });
     await K.klick(el);
     return wahl;
   }
 
-  async function rennen() {
-    const wahl = await wetten();
+  async function rennen(p) {
+    const wahl = await wetten(p);
     const setzer = f => [...wahl].filter(([, w]) => w === f).map(([s]) => s);
 
     const neuerStapel = () => {
@@ -213,7 +219,7 @@
       </div>`, [{ v: 'los', t: 'Lunte anzünden' }]);
 
     const m = K.marke();
-    const thema = K.karte('bombe', p).text;
+    const kart = K.karte('bombe', p), thema = kart.text;
     const reihe = K.spieler.slice();
     let i = Math.max(0, reihe.indexOf(p));
     const el = K.zeige(`
@@ -231,8 +237,8 @@
       name.className = 'bo-name' + laenge(reihe[i].name);
       void name.offsetWidth;
       name.classList.add('neu');
+      K.pult([{ p: reihe[i], laut: true, art: 'druck', titel: 'Du hast die Bombe!', text: kart.roh, klein: 'Begriff nennen, dann drücken.', t: 'Weiter', farbe: 'rot', runter: () => weiter() }]);
     };
-    zeigeName();
 
     let vorbei = false, letzter = performance.now() + SPERRE - 220;
     const weiter = () => {
@@ -243,6 +249,7 @@
       TON.play('klick');
       zeigeName();
     };
+    zeigeName();
     knopf.addEventListener('click', weiter);
     const aus = K.taste(e => {
       if (e.key !== 'Enter' && e.key !== ' ') return false;
@@ -336,6 +343,7 @@
       }
     };
     seiten.forEach((s, i) => s.addEventListener('pointerdown', e => { e.preventDefault(); druck(i); }));
+    K.pult(wer.map((s, i) => ({ p: s, laut: true, ersatz: false, art: 'druck', titel: 'Zapfduell', text: `Gegen ${wer[1 - i].name}. Schau auf den Fernseher!`, klein: 'Erst bei ZAPF! drücken.', t: 'Drücken', farbe: i ? 'holz' : 'flasche', runter: () => druck(i) })));
     const aus = K.taste(e => {
       const t = e.key.toLowerCase();
       const s = t === 'a' || t === 'arrowleft' ? 0 : t === 'l' || t === 'arrowright' ? 1 : -1;

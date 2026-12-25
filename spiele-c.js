@@ -23,7 +23,7 @@
   });
 
   /* Ein-Knopf-Eingabe: Maus, Touch, Enter, Leertaste. Kommt mit Fernbedienungen ohne keyup klar. */
-  const druck = (m, el, ab, auf) => {
+  const druck = (m, el, ab, auf, fern) => {
     const frei = jetzt() + SPERRE;
     let unten = false;
     let letzte = 0;
@@ -43,9 +43,10 @@
       el.removeEventListener('contextmenu', keinMenue);
       ['pointerup', 'pointercancel', 'blur'].forEach((n) => window.removeEventListener(n, hoch));
       window.removeEventListener('keyup', hochTaste, true);
-      if (aus) aus();
+      if (aus) { aus(); if (fern) K.pult(null); }
       aus = null;
     };
+    if (fern) K.pult([{ laut: true, art: auf ? 'halten' : 'druck', runter, hoch, ...fern }]);
     el.addEventListener('pointerdown', zeiger);
     el.addEventListener('contextmenu', keinMenue);
     ['pointerup', 'pointercancel', 'blur'].forEach((n) => window.addEventListener(n, hoch));
@@ -126,7 +127,8 @@
         if (offen) { stopp(); return; }
         offen = gestartet = true; abT = jetzt();
         knopf.textContent = 'Läuft'; wurzel.classList.add('offen');
-      }, () => { if (offen && jetzt() - abT > 250) stopp(); });
+      }, () => { if (offen && jetzt() - abT > 250) stopp(); },
+      { p, titel: 'Zapfmeister', text: `Zapf bis zum Strich bei ${ziel} %.`, klein: 'Gedrückt halten, rechtzeitig loslassen. Der Hahn läuft nach.', t: 'Zapfen', farbe: 'bier' });
 
       const male = () => {
         const y = yBei(stand);
@@ -369,7 +371,7 @@
         const aus = druck(m, wurzel, () => {
           if (phase === 0) { phase = 1; start = jetzt(); ton('tick'); kraft.classList.add('an'); ansage.textContent = `${leute[i].name}: Kraft!`; }
           else if (phase === 1 && jetzt() - start > 180) { phase = 2; ton('tack'); }
-        });
+        }, null, { p: leute[i], titel: 'Deckelwurf', text: 'Erster Druck: Richtung. Zweiter Druck: Kraft.', klein: 'Schau auf den Fernseher.', t: 'Jetzt!', farbe: i ? 'flasche' : 'rot' });
         await schleife(m, (t) => {
           if (phase === 0) { winkel = seite * Math.sin(t / 1000 * v1) * .72; pfeil.setAttribute('transform', `translate(${AX} ${AY}) rotate(${(winkel * 57.3).toFixed(1)})`); }
           else if (phase === 1) { k = (1 - Math.cos((jetzt() - start) / 1000 * v2)) / 2; kraftZ.style.transform = `translateY(${(-k * 100).toFixed(1)}%)`; }

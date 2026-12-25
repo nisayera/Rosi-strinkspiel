@@ -19,7 +19,12 @@ var SPIELE = [], SPIELE_FINALE = null, K = {};
   // ---------- Bühne ----------
   const B = () => $('#buehne');
   const fokus = wo => { const b = wo.querySelector('.kn:not(.neben):not(:disabled),[data-v]:not(:disabled),button:not(:disabled)'); if (b) b.focus({ preventScroll: true }); };
-  function zeige(html) { const b = B(); b.innerHTML = html; b.scrollTop = 0; b.onclick = null; return b; }
+  // wer = Spieler, die den aktuellen Bildschirm vom Handy aus bedienen dürfen (null: wer dran ist)
+  let wer = null, pulte = null, bildNr = 0;
+  const funk = () => { if (window.HANDY) HANDY.sende(); };
+  const handyDa = p => !!(p && window.HANDY && HANDY.da(p.id));
+  function pult(l) { pulte = l; bildNr++; funk(); }
+  function zeige(html, darf = null) { const b = B(); wer = darf; pulte = null; bildNr++; funk(); b.innerHTML = html; b.scrollTop = 0; b.onclick = null; return b; }
   function klick(wo) {
     const seit = performance.now(), m = marke;
     return new Promise(gut => {
@@ -34,11 +39,13 @@ var SPIELE = [], SPIELE_FINALE = null, K = {};
     });
   }
   // Jede Frage bekommt eine eigene Hülle, damit alte Listener nicht nachwirken.
-  function frage(html, kn = []) {
-    const b = zeige(`<div class="huelle" style="display:contents">${html}${kn.length ? `<div class="reihe">${kn.map(k => `<button class="kn${k.neben ? ' neben' : ''}" data-v="${esc(k.v)}">${esc(k.t)}</button>`).join('')}</div>` : ''}</div>`);
+  function frage(html, kn = [], darf = null) {
+    const b = zeige(`<div class="huelle" style="display:contents">${html}${kn.length ? `<div class="reihe">${kn.map(k => `<button class="kn${k.neben ? ' neben' : ''}" data-v="${esc(k.v)}">${esc(k.t)}</button>`).join('')}</div>` : ''}</div>`, darf);
     fokus(b);
     return klick(b.firstElementChild);
   }
+  // Knopf auf der Bühne auslösen, als hätte jemand am Fernseher gedrückt
+  function druecke(v) { const k = [...B().querySelectorAll('[data-v]')].find(x => x.dataset.v === String(v) && !x.disabled); if (k) k.click(); return !!k; }
   const warte = ms => { const m = marke; return new Promise(r => setTimeout(() => m === marke && r(), ms)); };
 
   // ---------- Rosi ----------
@@ -57,12 +64,12 @@ var SPIELE = [], SPIELE_FINALE = null, K = {};
   const striche = n => { let h = ''; for (let i = 0; i < n; i += 5) h += zug5(Math.min(5, n - i), i); return h; };
   const aktive = () => S.spieler.filter(p => !p.raus);
   function tresen(zack = []) {
-    $('#tresen').innerHTML = aktive().map(p => `<button class="sp${S.dran === p.id ? ' dran' : ''}${zack.includes(p.id) ? ' zack' : ''}" data-id="${p.id}" aria-label="${esc(p.name)}, ${p.strich} Striche. Deckel bearbeiten"><span class="n"><span>${esc(p.name)}</span><span>${p.strich}</span></span><span class="s">${striche(Math.min(p.strich, 25))}</span>${p.joker ? `<span class="kk" title="Kronkorken">${KUNST.icon('kronkorken').repeat(Math.min(2, p.joker))}</span>` : ''}</button>`).join('');
+    $('#tresen').innerHTML = aktive().map(p => `<button class="sp${S.dran === p.id ? ' dran' : ''}${zack.includes(p.id) ? ' zack' : ''}" data-id="${p.id}" aria-label="${esc(p.name)}, ${p.strich} Striche. Deckel bearbeiten"><span class="n"><span>${esc(p.name)}</span><span>${handyDa(p) ? '<i class="hd" title="Handy verbunden"></i>' : ''}${p.strich}</span></span><span class="s">${striche(Math.min(p.strich, 25))}</span>${p.joker ? `<span class="kk" title="Kronkorken">${KUNST.icon('kronkorken').repeat(Math.min(2, p.joker))}</span>` : ''}</button>`).join('');
     const d = $('#tresen .dran'), t = $('#tresen'); t.classList.toggle('eng', aktive().length > 8);
     if (d && t.scrollWidth > t.clientWidth) t.scrollLeft = d.offsetLeft - t.clientWidth / 2 + d.offsetWidth / 2;
     $('#zugz').textContent = S.zug > S.ziel ? 'Finale' : `Zug ${S.zug} von ${S.ziel}`;
     $('#regeln').innerHTML = S.regeln.map((r, i) => `<button data-regel="${i}">${esc(r.text)}</button>`).join('');
-    $('#weg').hidden = !imSpiel;
+    $('#weg').hidden = !imSpiel; funk();
   }
   function buche(l) { for (const { p, n } of l) p.strich = Math.max(0, p.strich + n); tresen(l.map(x => x.p.id)); ton('strich'); sichern(); }
 
@@ -77,7 +84,7 @@ var SPIELE = [], SPIELE_FINALE = null, K = {};
       rosi('trink', p);
       const kn = [{ v: 'prost', t: 'Prost' }];
       if (p.joker > 0 && n > 1 && a.length > 1) kn.push({ v: 'joker', t: `Kronkorken einsetzen (${p.joker}): ein anderer trinkt`, neben: true });
-      const w = await frage(`${g}<p class="riesig">${esc(p.name)}</p><p class="gross">trinkt ${schluck(n)}</p><div class="mstriche">${striche(n)}</div>`, kn);
+      const w = await frage(`${g}<p class="riesig">${esc(p.name)}</p><p class="gross">trinkt ${schluck(n)}</p><div class="mstriche">${striche(n)}</div>`, kn, [p]);
       if (w === 'joker') {
         p.joker--; const o = zufall(a); ton('trommel');
         const b = zeige(`<p class="titel">Kronkorken fliegt</p><p class="riesig" id="los">…</p>`);
@@ -88,7 +95,14 @@ var SPIELE = [], SPIELE_FINALE = null, K = {};
     } else {
       rosi('viele');
       const alle = l.length === aktive().length && l.every(x => x.n === l[0].n);
-      await frage(`${g}${alle ? `<p class="riesig">Alle trinken</p><p class="gross">${schluck(l[0].n)}</p><div class="mstriche">${striche(l[0].n)}</div>` : `<p class="gross">Es trinken</p><div class="strafen">${l.map(x => `<span class="strafe">${esc(x.p.name)} <i>${x.n}</i></span>`).join('')}</div>`}`, [{ v: 'prost', t: 'Prost' }]);
+      const w = frage(`${g}${alle ? `<p class="riesig">Alle trinken</p><p class="gross">${schluck(l[0].n)}</p><div class="mstriche">${striche(l[0].n)}</div>` : `<p class="gross">Es trinken</p><div class="strafen">${l.map(x => `<span class="strafe" data-w="${x.p.id}">${esc(x.p.name)} <i>${x.n}</i></span>`).join('')}</div>`}`, [{ v: 'prost', t: 'Prost' }], l.map(x => x.p));
+      // Jeder prostet am eigenen Handy. Sind alle durch, geht es von allein weiter.
+      const mit = l.filter(x => handyDa(x.p)), fertig = new Set();
+      if (mit.length > 1) pult(mit.map(x => ({
+        p: x.p, laut: true, art: 'wahl', titel: `Du trinkst ${schluck(x.n)}`, text: grund, knoepfe: () => fertig.has(x.p.id) ? [] : [{ v: 'prost', t: 'Prost' }],
+        wahl() { fertig.add(x.p.id); ton('klirr'); const c = B().querySelector(`[data-w="${x.p.id}"]`); if (c) c.classList.add('ok'); if (fertig.size === mit.length) druecke('prost'); }
+      })));
+      await w;
     }
     buche(l); await warte(450);
   }
@@ -97,7 +111,7 @@ var SPIELE = [], SPIELE_FINALE = null, K = {};
     const a = aktive().filter(x => x !== p), je = a.map(() => 0); let rest = n;
     p.gegeben = (p.gegeben || 0) + n; ton('richtig'); rosi('gut', p);
     if (a.length === 1) return trinken([{ p: a[0], n }], `${grund ? grund + '. ' : ''}${p.name} verteilt ${schluck(n)}`);
-    const b = zeige(`<div style="display:contents" class="huelle">${grund ? `<p class="klein">${esc(grund)}</p>` : ''}<p class="gross">${esc(p.name)} verteilt ${schluck(n)}</p><div class="leute">${a.map((x, i) => `<button class="kn neben" data-v="${i}">${esc(x.name)}<span class="zahl">0</span></button>`).join('')}</div><p class="klein" id="rest"></p><div class="reihe"><button class="kn" data-v="ok" disabled>Fertig</button><button class="kn neben" data-v="null">Zurücksetzen</button></div></div>`);
+    const b = zeige(`<div style="display:contents" class="huelle">${grund ? `<p class="klein">${esc(grund)}</p>` : ''}<p class="gross">${esc(p.name)} verteilt ${schluck(n)}</p><div class="leute">${a.map((x, i) => `<button class="kn neben" data-v="${i}">${esc(x.name)}<span class="zahl">0</span></button>`).join('')}</div><p class="klein" id="rest"></p><div class="reihe"><button class="kn" data-v="ok" disabled>Fertig</button><button class="kn neben" data-v="null">Zurücksetzen</button></div></div>`, [p]);
     const h = b.firstElementChild, male = () => { a.forEach((x, i) => { h.querySelector(`[data-v="${i}"]`).setAttribute('aria-pressed', je[i] > 0); h.querySelector(`[data-v="${i}"] .zahl`).textContent = je[i]; }); h.querySelector('#rest').textContent = rest ? `Noch ${schluck(rest)} zu vergeben. Antippen, gern mehrfach.` : 'Alles verteilt.'; h.querySelector('[data-v=ok]').disabled = rest > 0; };
     male(); h.querySelector('[data-v="0"]').focus({ preventScroll: true });
     for (;;) {
@@ -147,7 +161,7 @@ var SPIELE = [], SPIELE_FINALE = null, K = {};
   Object.assign(K, {
     frage, zeige, klick, warte, marke: () => marke, lebt: m => m === marke,
     taste(fn) { tasten.push(fn); return () => { tasten = tasten.filter(x => x !== fn); }; },
-    trinken, verteilen, werWars, zaehler, rosi, laune, zufall, ri, mischen, esc, karte, schluck,
+    trinken, verteilen, werWars, zaehler, pult, handyDa, druecke, funk, rosi, laune, zufall, ri, mischen, esc, karte, schluck,
     andere: p => aktive().filter(x => x !== p)
   });
 
@@ -208,19 +222,26 @@ var SPIELE = [], SPIELE_FINALE = null, K = {};
   function vollbild() { try { const d = document; const p = d.fullscreenElement ? d.exitFullscreen() : (d.documentElement.requestFullscreen || d.documentElement.webkitRequestFullscreen).call(d.documentElement); p && p.catch && p.catch(() => {}); } catch (e) {} }
   function menue() {
     const pause = S.spieler.filter(p => p.raus);
-    dialog(`<h2>Menü</h2><form class="neu" id="nach"><input id="nachname" maxlength="14" placeholder="Nachzügler dazu" aria-label="Name" autocomplete="off"><button class="kn" type="submit">Dazu</button></form>${pause.length ? `<p class="klein">Wieder dabei:</p><div class="reihe">${pause.map(p => kn('rein' + p.id, p.name)).join('')}</div>` : ''}<p class="klein">Schärfe der Karten</p><div class="reihe">${['Gemütlich', 'Angeheizt', 'Scharf'].map((t, i) => `<button class="kn neben" data-d="s${i + 1}" aria-pressed="${S.schaerfe === i + 1}">${t}</button>`).join('')}</div><div class="reihe">${kn('ton', laut ? 'Ton aus' : 'Ton an')}${kn('musik', musik ? 'Musik aus' : 'Musik an')}${kn('voll', 'Vollbild')}</div><div class="reihe">${S.zug <= S.ziel ? kn('finale', 'Gleich zum Finale') : ''}${kn('ende', 'Partie abbrechen')}</div>`, v => {
+    dialog(`<h2>Menü</h2><form class="neu" id="nach"><input id="nachname" maxlength="14" placeholder="Nachzügler dazu" aria-label="Name" autocomplete="off"><button class="kn" type="submit">Dazu</button></form>${pause.length ? `<p class="klein">Wieder dabei:</p><div class="reihe">${pause.map(p => kn('rein' + p.id, p.name)).join('')}</div>` : ''}<p class="klein">Schärfe der Karten</p><div class="reihe">${['Gemütlich', 'Angeheizt', 'Scharf'].map((t, i) => `<button class="kn neben" data-d="s${i + 1}" aria-pressed="${S.schaerfe === i + 1}">${t}</button>`).join('')}</div><div class="reihe">${kn('ton', laut ? 'Ton aus' : 'Ton an')}${kn('musik', musik ? 'Musik aus' : 'Musik an')}${kn('voll', 'Vollbild')}${window.HANDY ? kn('handy', 'Handys verbinden') : ''}</div><div class="reihe">${S.zug <= S.ziel ? kn('finale', 'Gleich zum Finale') : ''}${kn('ende', 'Partie abbrechen')}</div>`, v => {
       if (v === 'ton') { laut = !laut; try { TON.stumm(!laut); } catch (e) {} menue(); }
       else if (v === 'musik') { setzeMusik(!musik); menue(); }
       else if (v === 'voll') { vollbild(); dialogZu(); }
+      else if (v === 'handy') return dialog(`<div class="qrkarte">${HANDY.karte()}</div>`, () => {});
       else if (/^s\d/.test(v)) { S.schaerfe = +v[1]; menue(); }
       else if (v.startsWith('rein')) { S.spieler.find(x => 'rein' + x.id === v).raus = false; tresen(); menue(); }
       else if (v === 'finale') { dialogZu(); S.zug = S.ziel; ueberspringen(); }
       else if (v === 'ende') { dialogZu(); S.laeuft = false; sichern(); marke++; unterbrich('ende'); }
       sichern();
     });
-    $('#nach').onsubmit = e => { e.preventDefault(); const n = $('#nachname').value.trim(); if (!n || aktive().length >= 12) return; const mittel = Math.round(aktive().reduce((s, p) => s + p.strich, 0) / aktive().length); S.spieler.push(neuer(n, mittel)); tresen(); sichern(); rosi(mittel ? `Spät dran, ${n}. Ich schreib dir ${mittel} an, damit es fair bleibt.` : `Moin ${n}. Hast noch nix verpasst.`); menue(); };
+    $('#nach').onsubmit = e => { e.preventDefault(); const n = $('#nachname').value.trim(); if (!n || aktive().length >= 12) return; nachzuegler(n); menue(); };
   }
-  const neuer = (name, strich = 0) => ({ id: Math.random().toString(36).slice(2, 8), name: name.slice(0, 14), strich, joker: 1, raus: false, gegeben: 0 });
+  function nachzuegler(n) {
+    const mittel = Math.round(aktive().reduce((s, p) => s + p.strich, 0) / aktive().length), p = neuer(n, mittel);
+    S.spieler.push(p); tresen(); sichern(); rosi(mittel ? `Spät dran, ${n}. Ich schreib dir ${mittel} an, damit es fair bleibt.` : `Moin ${n}. Hast noch nix verpasst.`);
+    return p;
+  }
+  const nid = () => Math.random().toString(36).slice(2, 8);
+  const neuer = (name, strich = 0, id = nid()) => ({ id, name: name.slice(0, 14), strich, joker: 1, raus: false, gegeben: 0 });
 
   // ---------- Ablauf ----------
   function ueberspringen() { marke++; tasten = []; unterbrich('weg'); }
@@ -242,7 +263,7 @@ var SPIELE = [], SPIELE_FINALE = null, K = {};
     await frage(`<div style="width:7rem">${KUNST.icon('wasser')}</div><p class="riesig">Wasserrunde</p><p class="gross">Alle ein Glas Wasser. Geht aufs Haus.</p><p class="klein">Danach geht es weiter, und morgen dankt ihr mir.</p>`, [{ v: 'w', t: 'Ausgetrunken' }]);
   }
   async function partie() {
-    document.body.classList.remove('start'); S.laeuft = true; imSpiel = false; tresen(); sichern();
+    document.body.classList.remove('start'); S.laeuft = true; imSpiel = false; tresen(); sichern(); K.wecken();
     try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {}
     while (S.zug < S.ziel) {
       const a = aktive(), i = a.findIndex(p => p.id === S.dran);
@@ -254,7 +275,7 @@ var SPIELE = [], SPIELE_FINALE = null, K = {};
       const wahl = dreiDeckel(); let spiel = null;
       const w = await lauf(async () => {
         rosi('zug', p); ton('karte');
-        return 'x' + await frage(`<p class="gross">${esc(p.name)} ist dran</p><div class="deckelwahl">${wahl.map((s, i) => `<button class="pappe" data-v="${i}">${KUNST.icon(s.id)}<b>${esc(s.name)}</b><span>${esc(s.info)}</span></button>`).join('')}</div>`);
+        return 'x' + await frage(`<p class="gross">${esc(p.name)} ist dran</p>${handyDa(p) ? '<p class="klein">Such dir auf deinem Handy einen Deckel aus.</p>' : ''}<div class="deckelwahl">${wahl.map((s, i) => `<button class="pappe" data-v="${i}">${KUNST.icon(s.id)}<b>${esc(s.name)}</b><span>${esc(s.info)}</span></button>`).join('')}</div>`);
       });
       if (w === 'ende') return start();
       if (w[0] === 'x') spiel = wahl[+w[1]];
@@ -292,43 +313,144 @@ var SPIELE = [], SPIELE_FINALE = null, K = {};
       rosi(`Prost auf ${krone.name}! Trinkt noch ein Wasser, und gefahren wird heute von niemandem mehr.`); laune('froh');
       return frage(`<p class="titel">Feierabend</p><p class="gross">${esc(krone.name)} trägt die Krone</p><div class="stand${folge.length > 7 ? ' viele sehr' : folge.length > 5 ? ' viele' : ''}">${folge.map((p, i) => `<div><span>${i + 1}.</span><span>${esc(p.name)}<small>${esc(titel(p))}</small></span><span>${p.strich}</span></div>`).join('')}</div>`, [{ v: 'noch', t: 'Noch eine Partie' }, { v: 'neu', t: 'Zum Anfang', neben: true }]);
     });
-    if (v === 'noch') { const alt = S; S = leer(); Object.assign(S, { ziel: alt.ziel, schaerfe: alt.schaerfe, gespielt: alt.gespielt, spieler: alt.spieler.filter(p => !p.raus).map(p => neuer(p.name)) }); return partie(); }
+    if (v === 'noch') { const alt = S; S = leer(); Object.assign(S, { ziel: alt.ziel, schaerfe: alt.schaerfe, gespielt: alt.gespielt, spieler: alt.spieler.filter(p => !p.raus).map(p => neuer(p.name, 0, p.id)) }); return partie(); }
     start();
   }
 
   // ---------- Startbild ----------
+  let lobby = [], lobbyMalen = null; // Leute am Tisch, bevor die Partie läuft: {id, name}
+  const inLobby = () => document.body.classList.contains('start');
+  function lobbyDazu(name) {
+    if (lobby.length >= 12) return null;
+    let m = name.slice(0, 14), k = 2; while (lobby.some(x => x.name === m)) m = name.slice(0, 11) + ' ' + k++;
+    const p = { id: nid(), name: m }; lobby.push(p); return p;
+  }
   function start() {
     marke++; tasten = []; imSpiel = false;
-    const alt = laden(); let namen = alt ? alt.spieler.filter(p => !p.raus).map(p => p.name) : [], sch = alt ? alt.schaerfe : 2, ziel = alt ? alt.ziel : 30;
+    const alt = laden(); if (alt && !lobby.length) lobby = alt.spieler.filter(p => !p.raus).map(p => ({ id: p.id, name: p.name }));
+    let sch = alt ? alt.schaerfe : 2, ziel = alt ? alt.ziel : 30;
     const weiter = alt && alt.laeuft && alt.zug > 0 && alt.spieler.length > 1;
     document.body.classList.add('start'); rosi('start');
-    const b = zeige(`<h1 class="logo">Rosis letzte Runde</h1>${weiter ? `<div class="reihe"><button class="kn" id="weiter">Partie fortsetzen, Zug ${alt.zug} von ${alt.ziel}</button></div>` : ''}<form class="neu" id="dazu"><input id="name" maxlength="160" placeholder="Name eintippen" aria-label="Name eintippen" autocomplete="off" enterkeyhint="done"><button class="kn neben" type="submit">Dazu</button></form><div class="namen" id="namen"></div>
+    const b = zeige(`<h1 class="logo">Rosis letzte Runde</h1><div class="lob${window.HANDY ? '' : ' ohne'}">${window.HANDY ? `<div class="qrkarte" id="qr">${HANDY.karte()}</div>` : ''}<div class="lobr">
+    ${weiter ? `<button class="kn" id="weiter">Partie fortsetzen, Zug ${alt.zug} von ${alt.ziel}</button>` : ''}
+    <div class="namen" id="namen"></div>
+    <form class="neu" id="dazu"><input id="name" maxlength="160" placeholder="${window.HANDY ? 'Ohne Handy: Name' : 'Name eintippen'}" aria-label="Name eintippen" autocomplete="off" enterkeyhint="done"><button class="kn neben" type="submit">Dazu</button></form>
     <div class="wahl" id="sch" role="group" aria-label="Schärfe">${[['Gemütlich', 'für alle'], ['Angeheizt', 'peinlich'], ['Scharf', 'flirty']].map(([t, u], i) => `<button data-s="${i + 1}"><b>${t}</b>${u}</button>`).join('')}</div>
     <div class="wahl" id="len" role="group" aria-label="Länge">${[['Kurz', 15, 'halbe Stunde'], ['Normal', 30, 'gute Stunde'], ['Lang', 50, 'ganzer Abend']].map(([t, z, u]) => `<button data-z="${z}"><b>${t}</b>${u}</button>`).join('')}</div>
-    <button class="kn" id="los" style="font-size:1.8rem">Zapfhahn auf!</button>
-    <p class="klein" style="font-size:1.05rem">Ab 18. Ein Schluck ist, was im Glas ist, auch Cola. Jede Karte darf ohne Strafe weggelegt werden.</p><div class="reihe"><button class="still" id="mus"></button><button class="still" id="voll">Vollbild</button></div>`);
+    <div class="reihe"><button class="kn" id="los" style="font-size:1.8rem">Zapfhahn auf!</button><button class="still" id="mus"></button><button class="still" id="voll">Vollbild</button></div></div></div>
+    <p class="klein" style="font-size:1.05rem">Ab 18. Ein Schluck ist, was im Glas ist, auch Cola. Jede Karte darf ohne Strafe weggelegt werden.</p>`);
     const q = s => b.querySelector(s);
     const male = () => {
-      q('#namen').innerHTML = namen.length ? namen.map((n, i) => `<button data-weg="${i}" aria-label="${esc(n)} entfernen">${esc(n)}</button>`).join('') : '<span class="klein" style="align-self:center">2 bis 12 Leute</span>';
+      if (!q('#namen')) return;
+      q('#namen').innerHTML = lobby.length ? lobby.map((p, i) => `<button data-weg="${i}" aria-label="${esc(p.name)} entfernen">${handyDa(p) ? '<i class="hd"></i>' : ''}${esc(p.name)}</button>`).join('') : '<span class="klein" style="align-self:center">Noch keiner da. 2 bis 12 Leute.</span>';
       b.querySelectorAll('[data-s]').forEach(x => x.setAttribute('aria-pressed', +x.dataset.s === sch));
       b.querySelectorAll('[data-z]').forEach(x => x.setAttribute('aria-pressed', +x.dataset.z === ziel));
-      q('#los').disabled = namen.length < 2; q('#mus').textContent = musik ? 'Kneipenmusik: an' : 'Kneipenmusik: aus';
+      q('#los').disabled = lobby.length < 2; q('#mus').textContent = musik ? 'Musik: an' : 'Musik: aus';
+      if (q('#qr')) { const h = HANDY.karte(); if (q('#qr').dataset.s !== HANDY.status) { q('#qr').innerHTML = h; q('#qr').dataset.s = HANDY.status; } }
+      funk();
     };
-    const dazu = () => { const e = q('#name'); for (const n of e.value.split(',').map(x => x.trim()).filter(Boolean)) if (namen.length < 12) { let m = n.slice(0, 14), k = 2; while (namen.includes(m)) m = n.slice(0, 11) + ' ' + k++; namen.push(m); } e.value = ''; male(); };
+    lobbyMalen = male;
+    const dazu = () => { const e = q('#name'); for (const n of e.value.split(',').map(x => x.trim()).filter(Boolean)) lobbyDazu(n); e.value = ''; male(); };
     q('#dazu').onsubmit = e => { e.preventDefault(); if (q('#name').value.trim()) { dazu(); ton('plopp'); } q('#name').focus(); };
     b.onclick = e => {
       const k = e.target.closest('button'); if (!k) return;
       try { TON.start(); } catch (x) {}
-      if (k.dataset.weg) { namen.splice(+k.dataset.weg, 1); male(); ton('klick'); }
+      if (k.dataset.weg) { lobby.splice(+k.dataset.weg, 1); male(); ton('klick'); }
       if (k.dataset.s) { sch = +k.dataset.s; male(); ton('klick'); }
       if (k.dataset.z) { ziel = +k.dataset.z; male(); ton('klick'); }
       if (k.id === 'mus') { setzeMusik(!musik); male(); }
       if (k.id === 'voll') vollbild();
-      if (k.id === 'weiter') { S = Object.assign(leer(), alt); S.zug = Math.max(0, S.zug - 1); const o = S.spieler.findIndex(p => p.id === S.dran); /* denselben Spieler nochmal drannehmen */ if (o >= 0) { let j = o; do { j = (j - 1 + S.spieler.length) % S.spieler.length; } while (S.spieler[j].raus && j !== o); S.dran = S.spieler[j].id; } ton('zapfen'); setzeMusik(musik); partie(); }
-      if (k.id === 'los') { dazu(); if (namen.length < 2) return; S = leer(); S.schaerfe = sch; S.ziel = ziel; S.spieler = namen.map(n => neuer(n)); if (alt) S.gespielt = alt.gespielt || {}; ton('zapfen'); setzeMusik(musik); partie(); }
+      if (k.id === 'weiter') {
+        S = Object.assign(leer(), alt); S.zug = Math.max(0, S.zug - 1);
+        for (const l of lobby) if (!S.spieler.some(p => p.id === l.id)) nachzuegler(l.name).id = l.id; // wer inzwischen per Handy dazukam
+        const o = S.spieler.findIndex(p => p.id === S.dran); // denselben Spieler nochmal drannehmen
+        if (o >= 0) { let j = o; do { j = (j - 1 + S.spieler.length) % S.spieler.length; } while (S.spieler[j].raus && j !== o); S.dran = S.spieler[j].id; }
+        ton('zapfen'); setzeMusik(musik); lobby = []; partie();
+      }
+      if (k.id === 'los') { dazu(); if (lobby.length < 2) return; S = leer(); S.schaerfe = sch; S.ziel = ziel; S.spieler = lobby.map(p => neuer(p.name, 0, p.id)); if (alt) S.gespielt = alt.gespielt || {}; lobby = []; ton('zapfen'); setzeMusik(musik); partie(); }
     };
-    male(); if (weiter) q('#weiter').focus(); else if (!('ontouchstart' in window)) q('#name').focus();
+    male(); if (weiter) q('#weiter').focus(); else if (!window.HANDY && !('ontouchstart' in window)) q('#name').focus();
   }
+
+  // ---------- Handys: was sie sehen und was sie dürfen ----------
+  const leute = () => inLobby() ? lobby : aktive();
+  const chef = () => leute().find(handyDa); // bedient für alle, die ohne Handy am Tisch sitzen
+  const txt = e => e ? e.textContent.replace(/\s+/g, ' ').trim() : '';
+  function bild() {
+    const b = B(), t = b.querySelector('.titel'), g = [...b.querySelectorAll('.riesig,.gross')].map(txt).filter(Boolean).slice(0, 3).join(' '), k = b.querySelector('.klein');
+    return { titel: txt(t), text: g, klein: txt(k) };
+  }
+  // Knöpfe der Bühne aufs Handy spiegeln
+  function spiegel() {
+    return [...B().querySelectorAll('[data-v]')].map(k => {
+      const pappe = k.classList.contains('pappe'), z = k.querySelector('.zahl');
+      let t = pappe ? txt(k.querySelector('b')) : txt(k); if (z) t = t.slice(0, t.length - txt(z).length).trim();
+      if (k.hasAttribute('aria-label') && t.length < 2) t = k.getAttribute('aria-label');
+      const o = { v: k.dataset.v, t };
+      if (pappe) o.u = txt(k.querySelector('span'));
+      if (k.classList.contains('neben')) o.neben = true;
+      if (k.getAttribute('aria-pressed') === 'true') o.an = true;
+      if (k.disabled) o.zu = true;
+      if (z) o.zahl = +txt(z);
+      return o;
+    });
+  }
+  function meinPult(p) {
+    if (inLobby()) {
+      if (p !== chef()) return null;
+      const an = s => { const x = B().querySelector(s); return !!x && x.getAttribute('aria-pressed') === 'true'; };
+      const k = [];
+      if (B().querySelector('#weiter')) return { id: 2, art: 'wahl', titel: 'Da läuft noch eine Partie', text: 'Weiterspielen oder am Fernseher neu starten.', knoepfe: [{ v: '#weiter', t: txt(B().querySelector('#weiter')) }, { v: '#los', t: 'Neue Partie', neben: true, zu: lobby.length < 2 }] };
+      ['Gemütlich', 'Angeheizt', 'Scharf'].forEach((t, i) => k.push({ v: `[data-s="${i + 1}"]`, t, neben: true, an: an(`[data-s="${i + 1}"]`) }));
+      [['Kurz', 15], ['Normal', 30], ['Lang', 50]].forEach(([t, z]) => k.push({ v: `[data-z="${z}"]`, t, neben: true, an: an(`[data-z="${z}"]`) }));
+      k.push({ v: '#los', t: 'Zapfhahn auf!', zu: lobby.length < 2 });
+      return { id: 1, art: 'wahl', spalten: 3, titel: 'Du machst den Wirt', text: lobby.length < 2 ? 'Warte noch, bis mindestens zwei Leute da sind.' : `${lobby.length} Leute sind da. Starte, wenn alle drin sind.`, knoepfe: k };
+    }
+    if (pulte) {
+      let e = pulte.find(x => x.p.id === p.id), fuer = '';
+      if (!e && p === chef()) { e = pulte.find(x => x.ersatz !== false && !handyDa(x.p)); if (e) fuer = e.p.name; }
+      if (!e) return null;
+      const kn = e.knoepfe ? e.knoepfe() : undefined;
+      if (e.art === 'wahl' && !kn.length) return null;
+      return { id: bildNr, laut: !!e.laut, art: e.art, titel: fuer ? `Für ${fuer}` : e.titel || '', text: e.text || '', klein: e.klein || '', t: e.t, farbe: e.farbe, knoepfe: kn };
+    }
+    let darf = (wer || aktive().filter(x => x.id === S.dran)).filter(handyDa), fuer = false;
+    if (!darf.length) { darf = [chef()]; fuer = true; }
+    if (!darf.includes(p)) return null;
+    const kn = spiegel(); if (!kn.some(k => !k.zu)) return null;
+    const b = bild(), d = wer && wer.length === 1 ? wer[0] : S.spieler.find(x => x.id === S.dran);
+    return { id: bildNr, laut: !!wer || kn.length === 3 && !!B().querySelector('.deckelwahl'), art: 'wahl', titel: fuer && d && d !== p ? `Für ${d.name}` : b.titel, text: b.text, klein: b.klein, knoepfe: kn };
+  }
+  K.sicht = id => {
+    const l = leute(), p = l.find(x => x.id === id) || null, lob = inLobby();
+    return {
+      t: 'state', phase: lob ? 'lobby' : B().querySelector('.stand') ? 'ende' : 'spiel', ich: p ? p.id : null,
+      spieler: l.map(x => ({ id: x.id, name: x.name, strich: x.strich || 0, joker: x.joker || 0, verbunden: handyDa(x), dran: !lob && x.id === S.dran })),
+      zug: lob ? '' : txt($('#zugz')), dran: lob ? '' : (l.find(x => x.id === S.dran) || {}).name || '', regeln: lob ? [] : S.regeln.map(r => r.text),
+      weg: !lob && imSpiel && !!p && (p.id === S.dran || (p === chef() && !handyDa(l.find(x => x.id === S.dran)))), bild: lob ? { titel: '', text: '', klein: '' } : bild(), pult: p ? meinPult(p) : null
+    };
+  };
+  K.gibtEs = id => leute().some(p => p.id === id);
+  K.mitspieler = (name, belegt) => {
+    const da = leute().find(p => p.name.toLowerCase() === name.toLowerCase() && !belegt(p.id)); if (da) return da.id;
+    if (leute().length >= 12) return null;
+    const p = inLobby() ? lobbyDazu(name) : nachzuegler(name); ton('plopp'); return p && p.id;
+  };
+  K.handyRaus = id => { if (inLobby()) lobby = lobby.filter(p => p.id !== id); };
+  K.handyWechsel = () => { if (inLobby()) lobbyMalen && lobbyMalen(); else tresen(); };
+  K.handyEingabe = (id, d) => {
+    const p = leute().find(x => x.id === id); if (!p) return;
+    if (d.t === 'karteweg') { if (K.sicht(id).weg) ueberspringen(); return; }
+    const m = meinPult(p); if (!m || m.id !== d.id) return;
+    if (inLobby()) { if (m.knoepfe.some(k => k.v === d.v && !k.zu)) B().querySelector(d.v).click(); return; }
+    if (pulte) {
+      const e = pulte.find(x => x.p.id === id) || pulte.find(x => x.ersatz !== false && !handyDa(x.p));
+      if (d.t === 'wahl' && e.wahl && m.knoepfe.some(k => k.v === d.v && !k.zu)) e.wahl(d.v);
+      if (d.t === 'runter' && e.runter) e.runter();
+      if (d.t === 'hoch' && e.hoch) e.hoch();
+    } else if (d.t === 'wahl') druecke(d.v);
+    funk();
+  };
 
   K.boot = () => {
     try { laut = TON.an !== false; } catch (e) {}
@@ -336,7 +458,13 @@ var SPIELE = [], SPIELE_FINALE = null, K = {};
     $('#tresen').onclick = e => { const k = e.target.closest('[data-id]'); if (k) deckelDialog(S.spieler.find(p => p.id === k.dataset.id)); };
     $('#regeln').onclick = e => { const k = e.target.closest('[data-regel]'); if (k) regelDialog(+k.dataset.regel); };
     $('#menue').onclick = menue; $('#weg').onclick = ueberspringen;
-    start();
+    // Browser geben Ton erst nach einem Klick oder Tastendruck am Fernseher frei
+    let istWach = false;
+    K.wecken = () => { $('#wecker').hidden = istWach; };
+    const wach = () => { istWach = true; try { TON.start(); } catch (e) {} if (S.laeuft && musik) setzeMusik(true); $('#wecker').hidden = true; removeEventListener('pointerdown', wach); removeEventListener('keydown', wach); };
+    addEventListener('pointerdown', wach); addEventListener('keydown', wach);
+    new MutationObserver(funk).observe(B(), { childList: true, subtree: true, attributes: true, characterData: true, attributeFilter: ['disabled', 'aria-pressed', 'data-v'] });
+    start(); if (window.HANDY) HANDY.start();
   };
   K.regelDazu = (text, p) => { S.regeln.push({ text, von: p.id }); if (S.regeln.length > 2) S.regeln.shift(); tresen(); sichern(); };
 }

@@ -101,6 +101,20 @@ form.neu input::placeholder{color:#7d6460}
 .wahl button b{display:block;font-size:1.3rem}
 .wahl button[aria-pressed=true]{background:var(--deckel);color:var(--tinte);border-color:var(--deckel)}
 
+/* Lobby mit QR-Code */
+.lob{display:grid;grid-template-columns:15.5rem minmax(0,1fr);gap:1.8rem;align-items:center;width:100%}
+.lob.ohne{grid-template-columns:minmax(0,1fr);justify-items:center}
+.lobr{display:flex;flex-direction:column;gap:.8rem;align-items:center}
+.lobr form.neu,.lobr .wahl{width:100%}
+.qrkarte{background:var(--schaum);color:var(--tinte);border-radius:.8rem;padding:.9rem;text-align:center}
+.qr svg{display:block;width:100%;height:auto;max-width:26rem;margin:auto}
+.qrtext{font-size:1.15rem;line-height:1.2}.qrtext b{display:block;font-size:1.35rem}
+#decke .qr svg{width:min(26rem,60vh)}
+.hd{display:inline-block;width:.62em;height:1em;border:.13em solid currentColor;border-bottom-width:.26em;border-radius:.16em;margin-right:.35em;vertical-align:-.12em}
+.strafe.ok{background:var(--bier)}
+.saeulen{display:grid;gap:.45rem;width:min(40rem,100%)}
+.saeulen div{display:grid;grid-template-columns:10rem minmax(0,1fr) 2rem;gap:.8rem;align-items:center;font-size:1.5rem;font-weight:700;text-align:right}
+.saeulen i{display:block;height:1.7rem;background:var(--bier);border-radius:.3rem;justify-self:start}
 /* Dialog */
 #decke{position:fixed;inset:0;background:#1a0509d9;display:none;align-items:center;justify-content:center;padding:1rem;z-index:50}
 #decke.auf{display:flex}
@@ -147,6 +161,7 @@ form.neu input::placeholder{color:#7d6460}
   body.start #wirtin .rosi{width:11rem}
   body.start #buehne{overflow:visible;justify-content:flex-start;padding:1.3rem .9rem}
   .logo{font-size:3.4rem}
+  .lob{grid-template-columns:minmax(0,1fr);justify-items:center}.qrkarte{width:min(16rem,100%)}.lobr{width:100%}.saeulen div{grid-template-columns:6.5rem minmax(0,1fr) 1.5rem;font-size:1.15rem}
   .stand.viele div{grid-template-columns:1.6rem minmax(0,1fr) auto;padding:.1rem .5rem;font-size:1.05rem}.stand small{font-size:.9rem}
 }
 @media(max-height:500px) and (min-aspect-ratio:1/1){html{font-size:11px}.sp{height:3.4rem}}
