@@ -1,0 +1,169 @@
+/* ---------- Krugrennen: Wetten ---------- */
+.ra-wettbild { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .7rem; min-height: 0; }
+.ra-wettbild .titel, .ra-wettbild .klein { margin: 0; text-align: center; }
+.ra-wetten { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem .8rem; width: 100%; }
+.ra-wetten.wenige { grid-template-columns: 1fr; width: min(100%, 30rem); }
+.ra-wette { display: flex; align-items: center; justify-content: space-between; gap: .6rem; min-width: 0; padding: .3rem .4rem .3rem .9rem; background: var(--deckel); color: var(--tinte); border-radius: .5rem; }
+.ra-name { flex: 1; min-width: 0; font: 700 1.35rem/1.2 var(--text); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ra-farben { display: flex; gap: .3rem; flex: none; }
+.ra-f { width: 2.6rem; height: 2.4rem; padding: .35rem; display: grid; place-items: center; border: .14rem solid transparent; border-radius: .4rem; background: transparent; color: var(--tinte); opacity: .5; cursor: pointer; transition: transform .12s ease-out; touch-action: manipulation; }
+.ra-f.ra-herz, .ra-f.ra-karo { color: var(--rot); }
+.ra-f svg { width: 1.6rem; height: 1.6rem; display: block; }
+.ra-f.an { opacity: 1; background: var(--bier); border-color: var(--tinte); transform: scale(1.06); }
+.ra-f.an.ra-herz, .ra-f.an.ra-karo { color: #b3121e; }
+.ra-f:focus-visible { opacity: 1; outline: .2rem solid var(--tinte); outline-offset: .05rem; }
+
+/* ---------- Krugrennen: Bahn ---------- */
+.ra-rennen { width: 100%; height: 100%; min-height: 0; display: flex; align-items: center; gap: 1.2rem; }
+.ra-brett { flex: 1; min-width: 0; }
+.ra-stolper { display: grid; grid-template-columns: repeat(8, 1fr); align-items: end; justify-items: center; padding-bottom: .5rem; }
+.ra-start, .ra-zieltext { font: 700 1.2rem/1 var(--text); color: var(--schaum); }
+.ra-zieltext { color: var(--bier); font-size: 1.5rem; }
+.ra-sk { display: block; font-size: .72rem; transition: transform .25s ease-out, opacity .25s; }
+.ra-sk.dran { transform: scale(1.4); z-index: 3; position: relative; }
+.ra-sk.weg { opacity: .65; }
+.ra-bahnen { position: relative; border: .22rem solid var(--tinte); border-radius: .6rem; overflow: hidden; background: var(--holz); }
+.ra-bahn { position: relative; height: 4.9rem; background: var(--holz); border-bottom: .16rem solid var(--tinte);
+  background-image: linear-gradient(to right, transparent calc(100% - .12rem), rgba(42, 13, 18, .45) 0); background-size: 12.5% 100%; }
+.ra-bahn:nth-child(even) { background-color: #6a3b1e; }
+.ra-bahn:nth-child(4) { border-bottom: 0; }
+/* Zielstreifen als Karomuster */
+.ra-bahn::after { content: ''; position: absolute; inset: 0 0 0 87.5%; opacity: .9;
+  background: repeating-conic-gradient(var(--deckel) 0 25%, var(--tinte) 0 50%) 0 0 / 1.2rem 1.2rem; }
+.ra-bahn::before { content: ''; position: absolute; inset: 0; background: var(--bier); opacity: 0; transition: opacity .15s; }
+.ra-bahn.zieht::before { opacity: .28; }
+.ra-fans { position: absolute; left: 14%; right: 14%; bottom: .2rem; font: 600 1.1rem/1.2 var(--text); color: var(--schaum); opacity: .9; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ra-laeufer { position: absolute; z-index: 2; left: 0; top: 0; bottom: 0; width: 12.5%; transition: transform .42s cubic-bezier(.22, 1, .36, 1); }
+.ra-krug { position: absolute; inset: .15rem 0; display: grid; place-items: center; transition: transform .3s ease-out; }
+.ra-krug svg { height: 4.5rem; width: auto; max-width: 100%; display: block; }
+.ra-laeufer.faellt .ra-krug { transform: rotate(-78deg) scale(.92); }
+.ra-ruf { position: absolute; z-index: 5; inset: 0; margin: auto; width: fit-content; height: fit-content; max-width: 96%; padding: .3rem 1.6rem .5rem; background: var(--deckel); color: var(--tinte); border: .22rem solid var(--tinte); border-radius: .6rem; font: 700 3.4rem/1.1 var(--titel); white-space: nowrap; opacity: 0; transform: scale(.7) rotate(-2deg); transition: opacity .12s, transform .22s cubic-bezier(.22, 1, .36, 1); pointer-events: none; }
+.ra-ruf.da { opacity: 1; transform: rotate(-2deg); }
+.ra-ruf.boese { background: var(--rot); color: var(--schaum); }
+.ra-seite { flex: none; width: 9.5rem; display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+.ra-karte { font-size: 1.8rem; }
+.ra-auf { animation: ra-auf .2s cubic-bezier(.22, 1, .36, 1); }
+@keyframes ra-auf { from { transform: translateY(-14%) rotate(-5deg); opacity: .3; } }
+.ra-stand { margin: 0; min-height: 2.6em; font: 700 1.4rem/1.25 var(--text); color: var(--schaum); text-align: center; }
+
+/* ---------- Krugrennen: Sieg ---------- */
+.ra-sieg { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.ra-siegkrug { display: block; animation: ra-jubel .5s ease-in-out infinite alternate; }
+.ra-siegkrug svg { height: 9.5rem; width: auto; display: block; }
+@keyframes ra-jubel { from { transform: translateY(4%) rotate(-4deg); } to { transform: translateY(-5%) rotate(4deg); } }
+.ra-siegtext { margin: .2rem 0 0; font-size: 4.6rem; line-height: 1; color: var(--bier); animation: a-rein .4s cubic-bezier(.22, 1, .36, 1); }
+.ra-siegnamen { margin: .6rem 0 0; }
+.ra-siegnamen.eng { font-size: 1.4rem; }
+@keyframes a-rein { from { transform: scale(1.5); opacity: 0; } }
+
+/* ---------- Bierbombe ---------- */
+.bo-start, .bo-ende { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.bo-start p, .bo-start h2, .bo-ende p { margin: .3rem 0; }
+.bo-klein svg { height: 9rem; width: auto; display: block; }
+.bo-spiel { width: 100%; height: 100%; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: .5rem; text-align: center; }
+.bo-thema { margin: 0; padding: .4rem 1.4rem .5rem; max-width: 100%; background: var(--deckel); color: var(--tinte); border-radius: .5rem; font: 700 2.2rem/1.15 var(--text); text-wrap: balance; }
+.bo-thema.lang { font-size: 1.7rem; }
+.bo-bild { flex: 1 1 0; min-height: 0; width: 100%; display: flex; justify-content: center; transition: transform .09s ease-out; }
+.bo-bild svg { height: 100%; width: auto; max-width: 100%; display: block; }
+.bo-name { margin: 0; max-width: 100%; font: 700 5.6rem/1.05 var(--titel); color: var(--bier); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bo-name.a-lang { font-size: 4.4rem; }
+.bo-name.a-lang2 { font-size: 3rem; }
+.bo-name.neu { animation: bo-neu .2s cubic-bezier(.22, 1, .36, 1); }
+@keyframes bo-neu { from { transform: translateX(8%); opacity: .2; } }
+.kn.bo-weiter { min-width: min(100%, 22rem); font-size: 2rem; padding-block: .7rem; touch-action: manipulation; }
+.bo-blitz { position: fixed; inset: 0; z-index: 999; background: var(--schaum); pointer-events: none; opacity: 0; animation: bo-blitz .85s ease-out; }
+@keyframes bo-blitz { from { opacity: 1; } }
+.bo-knall { animation: bo-wackel .7s linear; }
+.bo-bumm { margin: 0; font-size: 11rem; line-height: 1; color: var(--bier); animation: a-rein .35s cubic-bezier(.22, 1, .36, 1); }
+@keyframes bo-wackel { 0%, 100% { transform: none; } 12% { transform: translate(-1.4rem, .7rem) rotate(-3deg); } 28% { transform: translate(1.3rem, -.8rem) rotate(3deg); } 44% { transform: translate(-1rem, -.5rem) rotate(-2deg); } 60% { transform: translate(.7rem, .5rem) rotate(1.4deg); } 78% { transform: translate(-.4rem, 0) rotate(-.6deg); } }
+
+/* ---------- Zapfduell ---------- */
+.du-start { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.du-start p, .du-start h2 { margin: .45rem 0; }
+.du-paar { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 1rem; max-width: 100%; font: 700 3.4rem/1.1 var(--titel); color: var(--bier); }
+.du-paar span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.du-paar i { font: 500 1.5rem/1 var(--text); color: var(--schaum); }
+.du-feld { position: relative; width: 100%; height: 100%; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; border: .22rem solid var(--tinte); border-radius: .8rem; overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: none; }
+.du-seite { position: relative; min-width: 0; padding: 1rem; display: flex; flex-direction: column; align-items: center; justify-content: space-between; color: var(--schaum); cursor: pointer; }
+.du-links { background: var(--flasche); }
+.du-rechts { background: var(--holz); border-left: .22rem solid var(--tinte); }
+.du-seite.sieg { background: var(--bier); color: var(--tinte); }
+.du-seite.pleite { background: var(--rot); color: var(--schaum); }
+.du-name { max-width: 100%; font: 700 3.6rem/1.1 var(--titel); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.du-name.a-lang { font-size: 2.8rem; }
+.du-name.a-lang2 { font-size: 2rem; }
+.du-punkte { position: absolute; top: 5.6rem; display: flex; gap: .6rem; }
+.du-punkte b { width: 1.5rem; height: 1.5rem; border: .2rem solid currentColor; border-radius: 50%; }
+.du-punkte b.voll { background: currentColor; }
+.du-zeit { position: absolute; bottom: 5rem; font: 700 2.6rem/1.1 var(--text); font-variant-numeric: tabular-nums; }
+.du-taste { min-width: 2.8rem; padding: .2rem .6rem; border: .16rem solid currentColor; border-radius: .4rem; font: 700 1.8rem/1.2 var(--text); text-align: center; }
+.du-deckel { position: absolute; inset: 0; margin: auto; width: 15rem; height: 15rem; display: grid; place-items: center; background: var(--deckel); color: var(--tinte); border: .3rem solid var(--tinte); border-radius: 50%; pointer-events: none; }
+.du-wort { font: 800 4rem/1 var(--text); white-space: nowrap; }
+.du-deckel.ansage .du-wort { font: 700 3.2rem/1 var(--titel); }
+.du-deckel.lang.ansage .du-wort { font-size: 2.5rem; }
+
+@media (min-aspect-ratio: 1/1) {
+  .ra-wettbild { gap: .6rem; }
+  .ra-wettbild .klein { max-width: none; text-wrap: nowrap; font-size: 1.15rem; }
+  .ra-wetten.viele { gap: .35rem .8rem; }
+  .ra-wetten.viele .ra-wette { padding-block: .18rem; }
+  .ra-wetten.viele .ra-f { height: 2.1rem; padding: .2rem; }
+  .bo-spiel { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1.15fr); gap: .8rem 1rem; justify-items: center; }
+  .bo-thema { grid-column: 1 / -1; }
+  .bo-bild { grid-row: 2 / 4; height: 100%; }
+  .bo-name { align-self: center; }
+  .bo-name.a-lang { font-size: 3.8rem; }
+  .bo-name.a-lang2 { font-size: 2.8rem; }
+  .kn.bo-weiter { align-self: end; font-size: 2.4rem; padding-block: 1.1rem; margin-bottom: .4rem; }
+}
+
+/* ---------- Handy hochkant ---------- */
+@media (max-aspect-ratio: 1/1) {
+  .ra-wettbild { gap: .4rem; }
+  .ra-wettbild .klein { font-size: 1rem; line-height: 1.2; }
+  .ra-wettbild .kn { padding-block: .4rem; }
+  .ra-wetten { gap: .35rem .45rem; }
+  .ra-wetten:not(.wenige) .ra-wette { flex-direction: column; align-items: stretch; gap: .1rem; padding: .25rem .35rem .3rem; }
+  .ra-wetten:not(.wenige) .ra-name { font-size: 1.1rem; padding-left: .25rem; }
+  .ra-wetten:not(.wenige) .ra-farben { justify-content: space-between; gap: .15rem; }
+  .ra-f { width: 2.6rem; height: 2.3rem; }
+  .ra-wetten.viele { gap: .3rem .4rem; }
+  .ra-wetten.viele .ra-wette { padding-block: .1rem .2rem; }
+  .ra-wetten.viele .ra-f { height: 1.85rem; padding: .1rem; }
+  .ra-wetten.viele .ra-f svg { width: 1.35rem; height: 1.35rem; }
+  .ra-rennen { flex-direction: column; justify-content: center; gap: .7rem; }
+  .ra-brett { flex: none; width: 100%; }
+  .ra-sk { font-size: .5rem; }
+  .ra-start, .ra-zieltext { font-size: 1rem; }
+  .ra-bahn { height: 4.2rem; }
+  .ra-krug svg { height: 3.6rem; }
+  .ra-fans { font-size: 1rem; }
+  .ra-ruf { font-size: 2.4rem; padding-inline: 1rem; }
+  .ra-seite { width: 100%; flex-direction: row; justify-content: center; }
+  .ra-karte { font-size: 1rem; }
+  .ra-stand { min-width: 8em; min-height: 0; text-align: left; }
+  .ra-siegkrug svg { height: 10rem; }
+  .ra-siegtext { font-size: 3.6rem; }
+  .bo-thema { font-size: 1.6rem; padding-inline: .9rem; }
+  .bo-thema.lang { font-size: 1.35rem; }
+  .bo-name { font-size: 4rem; }
+  .bo-name.a-lang { font-size: 3rem; }
+  .bo-name.a-lang2 { font-size: 2rem; }
+  .bo-bumm { font-size: 6rem; }
+  .du-paar { font-size: 2.6rem; }
+  .du-seite { padding: .8rem .4rem; }
+  .du-name { font-size: 2.4rem; }
+  .du-name.a-lang { font-size: 1.8rem; }
+  .du-name.a-lang2 { font-size: 1.3rem; }
+  .du-punkte { top: 4.4rem; }
+  .du-zeit { font-size: 1.8rem; }
+  .du-deckel { width: 11.5rem; height: 11.5rem; }
+  .du-wort { font-size: 2.9rem; }
+  .du-deckel.ansage .du-wort { font-size: 2.5rem; }
+  .du-deckel.lang.ansage .du-wort { font-size: 2rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ra-siegkrug, .ra-siegtext, .ra-auf, .bo-knall, .bo-bumm, .bo-name.neu { animation: none; }
+  .bo-blitz { animation-duration: .5s; background: var(--bier); }
+}

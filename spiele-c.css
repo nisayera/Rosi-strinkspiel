@@ -1,0 +1,91 @@
+/* Zapfmeister, Hütchenspiel, Deckelwurf */
+.c-vor{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.7rem;max-width:42rem}
+.c-vor p,.c-vor h2{margin:0}
+.c-icon svg{display:block;width:6rem;height:6rem;color:var(--schaum)}
+.c-spiel{width:100%;height:100%;min-height:0;display:flex;align-items:center;justify-content:center;color:var(--schaum);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.c-spiel p{margin:0;text-align:center;text-wrap:balance}
+.c-spiel svg text{font-family:var(--text);font-weight:800}
+
+/* Zapfmeister */
+.c-zapf{gap:3rem;cursor:pointer}
+.c-zapfbild{height:24rem;width:auto;flex:none;overflow:visible;margin-top:2.6rem}
+.c-marke{font-size:32px;fill:var(--schaum)}
+.c-hebel{transform-origin:234px 34px}
+.c-strahl{opacity:0;transform-origin:0 0}
+.c-schaum{transform-origin:0 0}
+.c-blasen{transform-origin:230px 462px}
+.c-blase{animation:c-steigt 2.8s linear infinite}
+@keyframes c-steigt{0%{transform:translateY(0);opacity:0}12%{opacity:.9}88%{opacity:.9}100%{transform:translateY(-280px);opacity:0}}
+.c-pfuetze{opacity:0;transform:scale(.2);transform-origin:230px 496px}
+.c-ueber{opacity:0;transform:scaleY(.3);transform-origin:230px 150px}
+.c-zapf.ueber .c-pfuetze,.c-zapf.ueber .c-ueber{opacity:1;transform:none;transition:transform .7s cubic-bezier(.2,.8,.3,1),opacity .15s}
+.c-tafel{display:flex;flex-direction:column;align-items:center;gap:.7rem;width:19rem}
+.c-ziel b{color:var(--schaum);white-space:nowrap}
+.c-spiel .c-stand{font-family:var(--titel);font-size:6.6rem;line-height:.9;font-weight:700;color:var(--bier);font-variant-numeric:tabular-nums;white-space:nowrap}
+.c-urteil{min-height:1.3em}
+.c-knopf{font:800 2rem/1 var(--text);color:var(--tinte);background:var(--bier);border:.18rem solid var(--tinte);border-radius:.7rem;padding:.9rem 2.4rem;min-width:12rem;box-shadow:0 .4rem 0 var(--tinte);cursor:pointer;touch-action:none}
+.offen .c-knopf{transform:translateY(.3rem);box-shadow:0 .1rem 0 var(--tinte)}
+.fertig .c-knopf,.fertig .c-hilfe{visibility:hidden}
+.fertig .c-urteil{font-size:2.2rem;line-height:1.05}
+.c-zapf.super .c-stand{transform:scale(1.18);transition:transform .35s cubic-bezier(.3,1.7,.5,1)}
+
+/* Hütchenspiel */
+.c-huet{flex-direction:column;gap:.8rem}
+.c-feld{position:relative;width:100%;max-width:44rem;height:19.4rem;flex:none}
+.c-spiel .c-ansage{max-width:none;font-size:2.4rem;min-height:1.2em}
+.c-tresen{position:absolute;left:0;right:0;bottom:0;height:10.5rem;background:linear-gradient(#9a5c33 0 .5rem,var(--holz) .5rem 9.2rem,var(--holz2) 9.2rem);border:.18rem solid var(--tinte);border-radius:.6rem}
+.c-becher,.c-kork{position:absolute;left:50%}
+.c-becher{width:9rem;margin-left:-4.5rem;bottom:4.1rem;padding:0;border:0;background:none;color:inherit;font:inherit;transform-origin:50% 90%}
+.c-becher span{display:block;position:relative}
+.c-becher svg,.c-kork svg{display:block;width:100%;height:auto}
+.c-schatten{position:absolute;left:2%;right:2%;bottom:-.35rem;height:1.8rem;border-radius:50%;background:#1d0709;opacity:.45}
+.c-becher b{position:absolute;left:50%;bottom:-3.3rem;width:2.4rem;height:2.4rem;margin-left:-1.2rem;border-radius:50%;background:var(--deckel);color:var(--tinte);border:.15rem solid var(--tinte);font:800 1.5rem/2.1rem var(--text);opacity:0;box-sizing:border-box}
+.waehlen .c-becher{cursor:pointer}
+.waehlen .c-becher b,.c-becher[data-v] b{opacity:1}
+.c-becher:focus{outline:none}
+.waehlen .c-becher:focus b,.gewaehlt b{background:var(--bier)!important}
+.waehlen .c-becher:focus::after{content:"";position:absolute;inset:-.5rem -.6rem -.8rem;border:.28rem solid var(--bier);border-radius:1rem}
+.c-kork{width:4.6rem;margin-left:-2.3rem;bottom:3.9rem;z-index:9;opacity:0}
+.c-kork svg{transform:scaleY(.62)}
+
+/* Deckelwurf */
+.c-wurf{flex-direction:column;gap:.5rem;cursor:pointer}
+.c-staende{display:flex;gap:1rem;width:100%;max-width:42rem;justify-content:space-between}
+.c-werfer{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:.6rem;background:var(--wand2);border:.18rem solid var(--tinte);border-radius:.6rem;padding:.25rem .8rem;font:700 1.5rem/1.2 var(--text);opacity:.7}
+.c-werfer span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.c-werfer b{font:700 2.3rem/1 var(--titel)}
+.c-werfer.dran{opacity:1;color:var(--schaum)}
+.c-werfer.w0.dran{background:var(--rot)}
+.c-werfer.w1.dran{background:var(--flasche)}
+.c-wurffeld{position:relative;flex:none;height:20rem;width:35.7rem;max-width:100%}
+.c-wurfbild{display:block;width:100%;height:100%;overflow:hidden;border-radius:.6rem}
+.c-punkte text{font-size:38px}
+.c-kraft{position:absolute;right:1rem;top:9%;height:82%;width:1.9rem;background:var(--deckel);border:.18rem solid var(--tinte);border-radius:.5rem;opacity:.35;overflow:hidden;box-sizing:border-box}
+.c-kraft.an{opacity:1}
+.c-gut{position:absolute;left:0;right:0;bottom:48%;height:19%;background:var(--bier)}
+.c-zeiger{position:absolute;left:0;top:0;width:100%;height:100%;transform:translateY(0)}
+.c-zeiger::after{content:"";position:absolute;left:0;right:0;bottom:-.25rem;height:.5rem;background:var(--rot);outline:.1rem solid var(--tinte)}
+.c-spiel .c-ruf{position:absolute;left:50%;bottom:9%;transform:translate(-50%,0) scale(.6);opacity:0;background:var(--deckel);color:var(--tinte);border:.18rem solid var(--tinte);border-radius:.6rem;padding:.2rem 1.2rem;font:700 2.8rem/1.15 var(--titel);white-space:nowrap;pointer-events:none}
+.c-spiel .c-ruf.an{opacity:1;transform:translate(-50%,0) rotate(-3deg);transition:transform .28s cubic-bezier(.3,1.6,.5,1),opacity .1s}
+.c-ruf.p5{background:var(--bier)}
+.c-spiel .c-ruf.p0{background:var(--rot);color:var(--schaum)}
+
+@media (orientation:portrait){
+  .c-icon svg{width:5.5rem;height:5.5rem}
+  .c-zapf{flex-direction:column;gap:.4rem}
+  .c-zapfbild{height:16.5rem;margin-top:2rem}
+  .c-tafel{width:100%;gap:.25rem}
+  .c-tafel .gross{font-size:1.4rem}
+  .c-spiel .c-stand{font-size:3.6rem}
+  .c-knopf{padding:.75rem 2rem;font-size:1.5rem}
+  .fertig .c-urteil{font-size:1.9rem!important}
+  .c-feld{height:15.5rem}
+  .c-spiel .c-ansage{font-size:1.7rem}
+  .c-huet .c-ansage{min-height:2.4em}
+  .c-becher{width:6.2rem;margin-left:-3.1rem}
+  .c-kork{width:3.4rem;margin-left:-1.7rem}
+  .c-wurffeld{width:100%;height:auto;aspect-ratio:570/560;max-height:22rem}
+  .c-werfer{font-size:1.2rem;padding:.2rem .6rem}
+  .c-kraft{right:.5rem;width:1.7rem}
+}
+@media (prefers-reduced-motion:reduce){.c-blase{animation:none;opacity:0}}

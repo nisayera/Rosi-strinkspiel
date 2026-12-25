@@ -1,0 +1,153 @@
+:root{color-scheme:dark;--wand:#5a1424;--wand2:#3d0b18;--holz:#7a4524;--holz2:#4d2a17;--flasche:#14523f;--tafel:#12352b;--deckel:#f4e8cb;--tinte:#2a0d12;--bier:#ffc531;--schaum:#fff8e7;--rot:#d8232f;--titel:"Grenze Gotisch","UnifrakturCook",Georgia,serif;--text:"Asap Condensed","Arial Narrow",Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{height:100%;font-size:clamp(15px,calc(1.4vh + .55vw),60px)}
+body{height:100%;margin:0;overflow:hidden;background:var(--wand2);color:var(--schaum);font:500 1rem/1.3 var(--text);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+h1,h2,p{margin:0}
+:focus-visible{outline:.22rem solid var(--schaum);outline-offset:.18rem}
+
+#hinten{position:fixed;inset:0}
+#hinten svg{width:100%;height:100%;display:block}
+#app{position:relative;height:100%;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,24%) minmax(0,1fr);padding:0 max(1.4rem,env(safe-area-inset-right,0px)) 0 max(1.4rem,env(safe-area-inset-left,0px));column-gap:1.4rem}
+
+#kopf{grid-column:1/-1;display:flex;align-items:center;gap:1rem;padding:.7rem 0 .6rem;min-height:3.4rem}
+#kopf b{font:700 1.7rem/1 var(--titel)}
+#zugz{opacity:.85}
+#regeln{flex:1;display:flex;gap:.6rem;justify-content:flex-end;overflow:hidden}
+#regeln button{background:var(--deckel);color:var(--tinte);border:0;border-radius:.35rem;padding:.35rem .7rem;text-align:left;line-height:1.15;max-width:22rem;box-shadow:0 .15rem 0 #0006}
+.still{background:#0005;border:.1rem solid #fff8e766;border-radius:.4rem;padding:.4rem .9rem;min-height:max(2.1rem,44px);white-space:nowrap}
+.still:hover{background:#0008}
+
+#wirtin{align-self:end;position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end}
+#wirtin .rosi{width:100%;max-height:72%;display:block;margin-bottom:-.3rem}
+#spruch{background:var(--schaum);color:var(--tinte);border-radius:1rem;padding:.75rem 1rem;margin:0 0 1.1rem;font-size:1.22rem;line-height:1.22;font-weight:600;position:relative;align-self:stretch}
+#spruch::after{content:"";position:absolute;left:46%;bottom:-.85rem;border:.5rem solid transparent;border-top-color:var(--schaum);border-left-color:var(--schaum)}
+#spruch.neu{animation:hupf .32s ease-out}
+@keyframes hupf{from{transform:scale(.88) translateY(.5rem);opacity:0}}
+
+#buehne{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:1.1rem;text-align:center;background:var(--tafel);border:.65rem solid var(--holz);border-radius:.5rem;box-shadow:inset 0 0 0 .16rem var(--holz2),0 .5rem 0 #0005;padding:1.2rem 1.6rem;overflow:hidden auto;margin-bottom:.9rem}
+.titel{font:700 2.1rem/1 var(--titel);color:var(--bier)}
+.gross{font:600 2.7rem/1.14 var(--text);max-width:24em;text-wrap:balance}
+.gross.lang{font-size:2.25rem}
+.riesig{font:700 5.4rem/1 var(--titel);overflow-wrap:anywhere}
+.klein{font-size:1.25rem;opacity:.9;max-width:34em;text-wrap:balance}
+.reihe{display:flex;flex-wrap:wrap;gap:.8rem 1rem;justify-content:center;align-items:center}
+.kn{background:var(--bier);color:var(--tinte);border:0;border-radius:.6rem;font-weight:700;font-size:1.45rem;line-height:1.15;padding:.7rem 1.5rem .75rem;min-height:48px;box-shadow:0 .28rem 0 #a86a00}
+.kn:hover{background:#ffd461}.kn:active{transform:translateY(.2rem);box-shadow:0 .08rem 0 #a86a00}
+.kn.neben{background:var(--deckel);box-shadow:0 .28rem 0 #a18a5c}
+.kn:disabled{opacity:.4;cursor:default}
+.kn[aria-pressed=true]{background:var(--rot);color:#fff;box-shadow:0 .28rem 0 #7c0d16}
+
+/* Deckelauswahl */
+.deckelwahl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem;width:100%;max-width:49rem}
+.pappe{aspect-ratio:1;border:0;border-radius:50%;background:var(--deckel);color:var(--tinte);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25rem;padding:9%;position:relative;box-shadow:0 .45rem 0 #0006;transition:transform .16s;animation:legen .38s ease-out backwards}
+.pappe::before{content:"";position:absolute;inset:4.5%;border-radius:50%;border:.22rem solid var(--rot)}
+.pappe:nth-child(2){animation-delay:.09s}.pappe:nth-child(2)::before{border-color:var(--flasche)}
+.pappe:nth-child(3){animation-delay:.18s}.pappe:nth-child(3)::before{border-color:#b26a00}
+.pappe:hover,.pappe:focus-visible{transform:scale(1.05) rotate(-2deg)}
+.pappe svg{width:4.6rem;height:4.6rem;flex:none}
+.pappe b{font:700 1.65rem/1 var(--titel)}
+.pappe span{font-size:1.15rem;line-height:1.15;max-width:9.6em;text-wrap:balance}
+@keyframes legen{from{transform:translateY(-5rem) rotate(-50deg) scale(1.2);opacity:0}}
+
+/* Tresen mit Deckeln der Spieler */
+#tresen{grid-column:1/-1;margin:0 -1.4rem;padding:.75rem 1.4rem calc(.75rem + env(safe-area-inset-bottom,0px));background:var(--holz);border-top:.35rem solid #a3653a;display:flex;gap:.7rem;justify-content:safe center;overflow-x:auto}
+.sp{flex:1 1 0;max-width:12rem;min-width:4.9rem;height:5.4rem;background:var(--deckel);color:var(--tinte);border:0;border-radius:.5rem;padding:.4rem .6rem;text-align:left;display:flex;flex-direction:column;gap:.2rem;box-shadow:0 .22rem 0 #0006;position:relative;overflow:hidden;transition:transform .2s}
+.sp.dran{background:var(--bier);transform:translateY(-.35rem)}
+.sp .n{display:flex;justify-content:space-between;gap:.4rem;font-weight:700;font-size:1.15rem;line-height:1.15}
+.sp .n span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp .s{display:flex;flex-wrap:wrap;gap:.12rem .35rem;align-content:flex-start;height:2.5rem;overflow:hidden;padding-right:1.2rem}
+.sp .s svg{height:1.15rem;width:1.5rem;stroke:var(--tinte);stroke-width:2.4;stroke-linecap:round;fill:none}
+#tresen.eng .s{padding-right:0;gap:.1rem .22rem}#tresen.eng .s svg{width:1.02rem;height:.86rem;stroke-width:2.8}#tresen.eng .kk svg{width:1.1rem;height:1.1rem}#tresen.eng .kk{right:.3rem;bottom:.25rem}
+.sp .kk{position:absolute;right:.45rem;bottom:.35rem;display:flex}
+.sp .kk svg{width:1.35rem;height:1.35rem}
+.sp.zack{animation:zack .5s}
+@keyframes zack{25%{transform:translateY(-1rem) rotate(-3deg)}60%{transform:translateY(0) rotate(2deg)}}
+
+/* Spielerauswahl */
+.leute{display:flex;flex-wrap:wrap;gap:.8rem;justify-content:center;max-width:44rem}
+.leute .kn{min-width:7rem;position:relative}
+.leute .zahl{display:inline-block;min-width:1.5em;margin-left:.4rem;background:var(--tinte);color:var(--bier);border-radius:1em;padding:0 .35em}
+.strafen{display:flex;flex-wrap:wrap;gap:.9rem;justify-content:center;max-width:48rem}
+.strafe{background:var(--deckel);color:var(--tinte);border-radius:.5rem;padding:.6rem 1.1rem;font-size:1.6rem;font-weight:700;display:flex;gap:.6rem;align-items:center}
+.strafe i{font:700 2.2rem/1 var(--titel);color:var(--rot);font-style:normal}
+.mstriche{height:5.5rem;display:flex;gap:1rem}
+.mstriche svg{height:100%;stroke:var(--schaum);stroke-width:2.2;stroke-linecap:round;fill:none}
+.mstriche path{stroke-dasharray:30;animation:mal .22s ease-out backwards}
+@keyframes mal{from{stroke-dashoffset:30}}
+.zaehl{font:700 11rem/1 var(--titel);color:var(--bier);animation:zack2 .5s ease-out}
+#buehne .zaehl.wort{font-size:6.4rem}
+@keyframes zack2{from{transform:scale(1.7);opacity:0}}
+.balken{width:min(34rem,90%);height:1.6rem;border-radius:.8rem;background:#0006;overflow:hidden}
+.balken i{display:block;height:100%;background:var(--bier);transform-origin:left}
+
+/* Start */
+body.start #kopf,body.start #tresen{display:none}
+body.start #app{grid-template:minmax(0,1fr)/minmax(0,38%) minmax(0,1fr);padding-top:1.4rem;column-gap:2rem}
+body.start #buehne{margin-bottom:1.4rem;justify-content:safe center;gap:1.15rem}
+body.start #wirtin .rosi{max-height:78%}
+body.start #buehne>*{flex-shrink:0}
+body.start #buehne:has(#weiter){gap:.75rem}body.start #buehne:has(#weiter) .logo{font-size:4.2rem}
+.logo{font:800 5.2rem/.86 var(--titel);color:var(--schaum)}
+form.neu{display:flex;gap:.7rem;width:min(30rem,100%)}
+form.neu input{flex:1;background:var(--schaum);color:var(--tinte);border:0;border-radius:.6rem;padding:.6rem 1rem;font-size:max(1.4rem,16px);user-select:text;-webkit-user-select:text}
+form.neu input::placeholder{color:#7d6460}
+.namen{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;min-height:2.9rem}
+.namen button{background:var(--deckel);color:var(--tinte);border:0;border-radius:.4rem;padding:.4rem .8rem;font-size:1.25rem;font-weight:700;min-height:44px}
+.namen button::after{content:"×";margin-left:.5rem;color:var(--rot)}
+.wahl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;width:min(38rem,100%)}
+.wahl button{background:#0004;border:.12rem solid #fff8e755;border-radius:.5rem;padding:.5rem .4rem;font-size:1.05rem;line-height:1.2;min-height:48px}
+.wahl button b{display:block;font-size:1.3rem}
+.wahl button[aria-pressed=true]{background:var(--deckel);color:var(--tinte);border-color:var(--deckel)}
+
+/* Dialog */
+#decke{position:fixed;inset:0;background:#1a0509d9;display:none;align-items:center;justify-content:center;padding:1rem;z-index:50}
+#decke.auf{display:flex}
+#decke>div{background:var(--deckel);color:var(--tinte);border-radius:.7rem;padding:1.6rem;width:min(38rem,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:1rem;align-items:stretch;text-align:center}
+#decke h2{font:700 2.3rem/1 var(--titel)}
+#decke .kn.neben{background:#fffaf0}
+#decke :focus-visible{outline-color:var(--rot)}
+#decke form.neu{width:100%}#decke input{background:#fff}
+
+#decke .kn[aria-pressed=true]{background:var(--rot);color:#fff}
+/* Endstand */
+.stand{display:grid;gap:.45rem;width:min(40rem,100%)}
+.stand div{display:grid;grid-template-columns:2.4rem minmax(0,1fr) auto;gap:.8rem;align-items:center;background:var(--deckel);color:var(--tinte);border-radius:.45rem;padding:.35rem 1rem;font-size:1.35rem;font-weight:700;text-align:left}
+.stand div:first-child{background:var(--bier);font-size:1.8rem}
+.stand.viele{grid-template-columns:repeat(2,minmax(0,1fr));width:min(46rem,100%);gap:.35rem .6rem}.stand.viele div{padding:.15rem .8rem;font-size:1.2rem;min-height:2.7rem;gap:.5rem}.stand.viele div:first-child{grid-column:1/-1}
+@media(min-aspect-ratio:1/1){.stand.sehr{grid-template-columns:repeat(3,minmax(0,1fr));width:100%}.stand.sehr div{padding:.1rem .6rem;grid-template-columns:1.8rem minmax(0,1fr) auto}.stand.sehr small{font-size:1rem}#buehne:has(.sehr){gap:.7rem}#buehne:has(.sehr) .gross{font-size:2.1rem}}
+.stand small{line-height:1.1;font-weight:500;font-size:1.05rem;display:block}
+
+@media(max-aspect-ratio:1/1){
+  #app{grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr);padding-left:.8rem;padding-right:.8rem}
+  #kopf{flex-wrap:wrap;gap:.4rem .7rem;padding:.6rem 0 .3rem}
+  #kopf b{font-size:1.4rem}#zugz{margin-right:auto}
+  #kopf:has(#weg:not([hidden])) b{display:none}
+  #regeln{order:9;flex:1 0 100%;justify-content:flex-start;overflow-x:auto}
+  #regeln:empty{display:none}
+  #wirtin{flex-direction:row;align-items:flex-end;height:7.4rem;gap:.8rem;justify-content:flex-start}
+  #wirtin .rosi{order:-1;width:5.8rem;max-height:100%;height:100%;flex:none}
+  #spruch{flex:1;margin:0 0 .9rem;font-size:1.1rem;padding:.55rem .8rem;align-self:flex-end}
+  #spruch::after{left:-.8rem;bottom:.8rem;border-color:transparent var(--schaum) var(--schaum) transparent}
+  #buehne{padding:.9rem .7rem;border-width:.4rem;margin-bottom:.6rem;gap:.9rem}
+  .gross{font-size:1.65rem}.gross.lang{font-size:1.5rem}.riesig{font-size:3.2rem}.titel{font-size:1.7rem}
+  .kn{font-size:1.2rem;padding:.6rem 1.1rem}
+  .deckelwahl{grid-template-columns:minmax(0,1fr);gap:.7rem;max-width:26rem}
+  .pappe{aspect-ratio:auto;border-radius:.8rem;display:grid;grid-template-columns:3.4rem minmax(0,1fr);text-align:left;padding:.9rem 1.1rem;column-gap:1rem;justify-content:stretch}
+  .pappe::before{inset:.3rem;border-radius:.6rem;border-width:.14rem}
+  .pappe svg{width:3.4rem;height:3.4rem;grid-row:1/3}.pappe b{align-self:end}.pappe span{max-width:none;align-self:start}
+  #tresen{margin:0 -.8rem;padding:.6rem .8rem calc(.6rem + env(safe-area-inset-bottom,0px))}
+  .sp{height:4.9rem;min-width:5.6rem}
+  .leute{gap:.6rem}.leute .kn{min-width:5.5rem;font-size:1.1rem;padding:.5rem .7rem;min-height:44px}
+  .zaehl{font-size:7.5rem}#buehne .zaehl.wort{font-size:3.9rem}
+  body.start{overflow:auto}
+  body.start #app{grid-template:15rem auto/minmax(0,1fr);height:auto;min-height:100%;padding-top:.8rem}
+  body.start #wirtin{height:15rem}
+  body.start #wirtin .rosi{width:11rem}
+  body.start #buehne{overflow:visible;justify-content:flex-start;padding:1.3rem .9rem}
+  .logo{font-size:3.4rem}
+  .stand.viele div{grid-template-columns:1.6rem minmax(0,1fr) auto;padding:.1rem .5rem;font-size:1.05rem}.stand small{font-size:.9rem}
+}
+@media(max-height:500px) and (min-aspect-ratio:1/1){html{font-size:11px}.sp{height:3.4rem}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
